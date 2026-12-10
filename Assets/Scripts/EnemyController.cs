@@ -138,23 +138,29 @@ public class EnemyController : MonoBehaviour
 
     public void DamagePlayer(int damageTaken)
     {
+        // This provides the enemy a short invincibility
         if(temporaryInvinciblity > 0)
         {
             return;
         }
+        temporaryInvinciblity = 0.1f;
 
+        // Subract from the enemy health
         enemyHealth -= damageTaken;
 
+        // Check to see if the enemy is dead
         if(enemyHealth <= 0)
         {
             EnemyDeath();
         }
 
-        temporaryInvinciblity = 0.1f;
     }
 
     void EnemyDeath()
     {
+        /// CONTEXT:
+        /// This function handles destroying the enemy. 
+        /// If we want to spawn something else as well (such as a particle effect) we can do that in here as well.
         Destroy(this.gameObject);
     }
 }

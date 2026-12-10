@@ -22,28 +22,21 @@ public class UIManager : MonoBehaviour
 
     public Slider healthSlider;
     public TextMeshProUGUI scoreText;
+    public TextMeshProUGUI ammoText;
 
     private void Start()
     {
+        healthSlider.maxValue = GameManager.instance.maxPlayerHealth;
+
         UpdateHealthSlider();
         UpdateScoreText();
-    }
-
-    void Update()
-    {
-        
+        UpdateAmmoText();
     }
 
     public void UpdateHealthSlider()
     {
-        if(GameManager.instance.playerHealth == 0)
-        {
-            return;
-        }
-
         /// This will update our slider value.
-        /// MaxHealth divided by PlayerHealth = health as a percentage between 0 and 1.
-        healthSlider.value = (float)GameManager.instance.playerHealth / (float)GameManager.instance.maxPlayerHealth;
+        healthSlider.value = GameManager.instance.playerHealth;
     }
 
     public void UpdateScoreText()
@@ -51,5 +44,12 @@ public class UIManager : MonoBehaviour
         /// This will set the text of the ScoreText to be equal to whatever the GameManager says our score is. 
         /// It also converts the number to a string so we can display it.
         scoreText.text = GameManager.instance.score.ToString();
+    }
+    
+    public void UpdateAmmoText()
+    {
+        /// This will set the text of the ammoText to be equal to whatever the GameManager says our ammo is. 
+        /// It also converts the number to a string so we can display it.
+        ammoText.text = GameManager.instance.ammo.ToString();
     }
 }

@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 public class GameManager : MonoBehaviour
@@ -22,7 +23,12 @@ public class GameManager : MonoBehaviour
     public int maxPlayerHealth = 100;
     public int playerHealth = 100;
 
+    public int ammo = 10;
+
     public int score;
+
+    // This is the list that will contain our list of key IDs to try and open the doors with.
+    public List<int> keys = new List<int>();
 
     public void DamagePlayer(int damageToPlayer)
     {

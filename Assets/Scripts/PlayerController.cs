@@ -18,12 +18,14 @@ public class PlayerController : MonoBehaviour
     public float playerDashSpeed;
     public float playerDashLength;
     
+    public float maxInteractableDistance = 3f;
     public float maxEnemyViewDistance;
 
     [Header("Input Actions")]
     public InputActionReference moveAction;
     public InputActionReference dashAction;
     public InputActionReference focusAction;
+    public InputActionReference interactAction;
 
     public float cameraAngleOffset;
 
@@ -39,6 +41,9 @@ public class PlayerController : MonoBehaviour
         /// When creating a new InputActionReference, you should enable it here
 
         moveAction.action.Enable();
+        dashAction.action.Enable();
+        focusAction.action.Enable();
+        interactAction.action.Enable();
     }
 
     private void OnDisable()
@@ -48,6 +53,9 @@ public class PlayerController : MonoBehaviour
         /// When creating a new InputActionReference, you should disable it here
 
         moveAction.action.Disable();
+        dashAction.action.Disable();
+        focusAction.action.Disable();
+        interactAction.action.Disable();
     }
 
     void Update()
@@ -61,6 +69,54 @@ public class PlayerController : MonoBehaviour
 
         UpdateRotation(move);
         UpdateMovement(move);
+
+        if (interactAction.action.WasPressedThisFrame())
+        {
+            TryInteraction();
+        }
+    }
+
+    void TryInteraction()
+    {
+        // Find all of the objects in the scene tagged as "Interactable"
+        GameObject[] interactableObjects = GameObject.FindGameObjectsWithTag("Interactable");
+
+        // If there aren't any, do nothing.
+        if(interactableObjects.Length == 0)
+        {
+            return;
+        }
+
+        // Find which one is nearest
+        float closestDistance = Mathf.Infinity;
+        int closestIndex = 0;
+        for (int i = 0; i < interactableObjects.Length; i++)
+        {
+            float distanceToObject = Vector3.Distance(transform.position, interactableObjects[i].transform.position);
+            if (distanceToObject < closestDistance)
+            {
+                closestDistance = distanceToObject;
+                closestIndex = i;
+            }
+        }
+
+        // Check to se if the closest object is closer than our maxInteractableDistance. If not, do nothing
+        if(closestDistance > maxInteractableDistance)
+        {
+            return;
+        }
+
+        // If the object has the door component, try to unlock the door.
+        if (interactableObjects[closestIndex].TryGetComponent(out Door door))
+        {
+            door.UnlockDoor();
+        }
+
+        // If the object has the door component, try to unlock the door.
+        if (interactableObjects[closestIndex].TryGetComponent(out Key key))
+        {
+            key.PickupKey();
+        }
     }
 
     void UpdateMovement(Vector3 move)
